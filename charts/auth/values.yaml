@@ -1,0 +1,9 @@
+image:
+  repository: registry.pantalasa.org/auth
+  tag: "2.1.0"
+
+replicaCount: 2
+
+# No canary configured — plain rollout. The canary-configured policy flags this.
+canary:
+  enabled: false
