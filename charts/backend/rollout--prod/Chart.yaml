@@ -1,0 +1,11 @@
+# GENERATED — do not edit by hand.
+# Thin wrapper: the chart just depends on the platform's shared `app` umbrella
+# chart. All workload/canary config comes from values (base + per-cluster).
+apiVersion: v2
+name: backend--rollout
+version: 0.0.0
+dependencies:
+  - name: app
+    repository: oci://registry.pantalasa.org/charts
+    version: 1.0.0
+    condition: enabled
