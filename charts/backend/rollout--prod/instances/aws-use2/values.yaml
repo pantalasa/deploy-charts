@@ -1,0 +1,48 @@
+# GENERATED — do not edit by hand.
+# Per-cluster values for the `rollout--prod` deployment group on cluster `aws-use2`.
+# This instance runs on Argo Rollouts (progressive canary).
+enabled: true
+
+global:
+  cluster: aws-use2
+  region: us-east-2
+  env: prod
+
+# Umbrella subchart values. The deploy-repo generator names this key after the
+# platform's shared application chart; the canary config lives under
+# `<umbrella>.argoRollout.strategy.canary`. The collector finds the umbrella key
+# by structure (it holds `argoRollout`/`mainContainer`), not by a fixed name.
+app:
+  kind: Rollout
+  replicas: 3
+  argoRollout:
+    replicas: 3
+    progressDeadlineSeconds: 600
+    strategy:
+      canary:
+        maxSurge: 1
+        maxUnavailable: 0
+        steps:
+          - setWeight: 25
+          - pause: { duration: 2m }
+          - setWeight: 50
+          - pause: { duration: 5m }
+          - setWeight: 100
+        analysis:
+          templates:
+            - templateName: success-rate
+  extensions:
+    argoAnalysisTemplates:
+      success-rate:
+        spec:
+          metrics:
+            - name: success-rate
+              successCondition: result >= 0.95
+              provider:
+                plugin:
+                  observability/datadog-metrics:
+                    query: |
+                      sum:trace.http.request.hits{service:backend,env:prod}.as_count()
+  mainContainer:
+    image:
+      override: registry.pantalasa.org/backend@sha256:1111111111111111111111111111111111111111111111111111111111111111

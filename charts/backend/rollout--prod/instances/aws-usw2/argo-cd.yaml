@@ -1,0 +1,2 @@
+# Per-instance input consumed by the ApplicationSet git-files generator.
+deleteArgoApp: 'false'

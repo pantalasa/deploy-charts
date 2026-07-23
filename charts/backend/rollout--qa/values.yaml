@@ -1,0 +1,15 @@
+# GENERATED — do not edit by hand.
+# Base values for the deployment group. Real per-cluster config is layered on top
+# from instances/<cluster>/values.yaml by the ApplicationSet generator.
+# `enabled: false` here is a safety default: if the instances/ dir is emptied, the
+# generated Application stays disabled instead of syncing a half-configured release.
+enabled: false
+
+global:
+  project: backend
+  deploymentGroup: rollout--qa
+  env: qa
+
+app:
+  selectorLabelsOverride:
+    app.kubernetes.io/instance: rollout

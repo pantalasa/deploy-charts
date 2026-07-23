@@ -1,0 +1,26 @@
+# GENERATED — do not edit by hand.
+# Per-cluster values for `rollout--prod` on cluster `aws-usw2`.
+# DRIFT: this cluster has NOT been migrated to Argo Rollouts yet — it is still a
+# plain Kubernetes Deployment. Canary config is per-cluster, so a group can be
+# mid-migration with some clusters on canaries and others not. The canary
+# guardrail flags this cluster while the group's other cluster passes.
+enabled: true
+
+global:
+  cluster: aws-usw2
+  region: us-west-2
+  env: prod
+
+app:
+  kind: Deployment
+  replicas: 3
+  deployment:
+    replicas: 3
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 0
+  mainContainer:
+    image:
+      override: registry.pantalasa.org/backend@sha256:1111111111111111111111111111111111111111111111111111111111111111

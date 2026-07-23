@@ -1,0 +1,24 @@
+# GENERATED — do not edit by hand.
+# Per-cluster values for the `default--prod` deployment group on cluster `aws-use2`.
+# Plain Kubernetes Deployment — this service has NOT adopted Argo Rollouts
+# canaries. The canary guardrail reports this (service should be on canaries).
+enabled: true
+
+global:
+  cluster: aws-use2
+  region: us-east-2
+  env: prod
+
+app:
+  kind: Deployment
+  replicas: 2
+  deployment:
+    replicas: 2
+    strategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 0
+  mainContainer:
+    image:
+      override: registry.pantalasa.org/auth@sha256:2222222222222222222222222222222222222222222222222222222222222222

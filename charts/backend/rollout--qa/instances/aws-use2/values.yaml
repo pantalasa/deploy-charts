@@ -1,0 +1,42 @@
+# GENERATED — do not edit by hand.
+# Per-cluster values for the `rollout--qa` deployment group on cluster `aws-use2`.
+# On Argo Rollouts (progressive canary) — shorter analysis than prod.
+enabled: true
+
+global:
+  cluster: aws-use2
+  region: us-east-2
+  env: qa
+
+app:
+  kind: Rollout
+  replicas: 2
+  argoRollout:
+    replicas: 2
+    progressDeadlineSeconds: 600
+    strategy:
+      canary:
+        maxSurge: 1
+        maxUnavailable: 0
+        steps:
+          - setWeight: 50
+          - pause: { duration: 1m }
+          - setWeight: 100
+        analysis:
+          templates:
+            - templateName: success-rate
+  extensions:
+    argoAnalysisTemplates:
+      success-rate:
+        spec:
+          metrics:
+            - name: success-rate
+              successCondition: result >= 0.90
+              provider:
+                plugin:
+                  observability/datadog-metrics:
+                    query: |
+                      sum:trace.http.request.hits{service:backend,env:qa}.as_count()
+  mainContainer:
+    image:
+      override: registry.pantalasa.org/backend@sha256:1111111111111111111111111111111111111111111111111111111111111111

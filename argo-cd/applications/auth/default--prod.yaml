@@ -1,0 +1,43 @@
+# GENERATED — do not edit by hand.
+# One ApplicationSet per deployment group. The git-files generator fans out over
+# instances/*/argo-cd.yaml, producing one Argo Application per cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: auth--default--prod
+  labels:
+    pantalasa.org/deploy-mechanism: gitops
+spec:
+  goTemplate: true
+  generators:
+    - git:
+        repoURL: https://github.com/pantalasa/deploy-charts.git
+        revision: main
+        files:
+          - path: charts/auth/default--prod/instances/*/argo-cd.yaml
+  template:
+    metadata:
+      name: auth--default--prod--{{ .path.basename }}
+      labels:
+        pantalasa.org/project: auth
+        pantalasa.org/deployment-group: default--prod
+        pantalasa.org/env: prod
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/pantalasa/deploy-charts.git
+        targetRevision: main
+        path: charts/auth/default--prod
+        helm:
+          valueFiles:
+            - values.yaml
+            - instances/{{ .path.basename }}/values.yaml
+      destination:
+        name: '{{ .path.basename }}'
+        namespace: auth--prod
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true

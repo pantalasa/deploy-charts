@@ -1,6 +1,0 @@
-apiVersion: v2
-name: auth
-description: Deploy chart for the auth service (canary NOT configured)
-type: application
-version: 2.1.0
-appVersion: "2.1.0"
